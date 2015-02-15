@@ -64,10 +64,9 @@ fastcgi_buffers 4 256k;
 fastcgi_busy_buffers_size 256k;
 fastcgi_temp_file_write_size 256k;
 fastcgi_intercept_errors on;
-
-
 }
     
     location ~ /\.ht {
         deny  all;
-    }`
+    }
+`
