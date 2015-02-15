@@ -1,36 +1,43 @@
 `
+
     log_not_found off;
     charset utf-8;
     rewrite_log on;
 
-    # rewrite rules for cakephp
     location / {
-        index  index.php index.html;
 
-        # If the file exists as a static file serve it 
-        # directly without running all
-        # the other rewite tests on it
-        if (-f $request_filename) { 
-            break; 
-        }
+      index index.php index.html index.htm;
 
-        if (!-f $request_filename) {
-            rewrite ^(.+)$ /index.php?url=$1 last;
-            break;
-        }
+      if (-f $request_filename) {
+        break;
+      }
+      if (-d $request_filename) {
+        break;
+      }
+
+      rewrite ^(.+)$ /index.php?q=$1 last;
+
     }
-
+    
     location ~* \favicon.ico$ {
-        expires 6m;
+      access_log off;
+      expires 1d;
+      add_header Cache-Control public;
     }
-    location ~ ^/img/ { 
-        expires 7d; 
-    } 
+
+    location ~ ^/(img|cjs|ccss)/ {
+      access_log off;
+      expires 7d;
+      add_header Cache-Control public;
+    }
+
+    location ~ /(\.ht|\.git|\.svn) {
+      deny  all;
+    }
     
     location ~ \.php$ {
         fastcgi_pass  unix:/var/run/ajenti-v-php-fcgi-websitesraadhuiscom-php-fcgi-0.sock;
         fastcgi_index index.php;
-
 fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
 fastcgi_param  QUERY_STRING       $query_string;
 fastcgi_param  REQUEST_METHOD     $request_method;
@@ -53,7 +60,6 @@ fastcgi_param  SERVER_ADDR        $server_addr;
 fastcgi_param  SERVER_PORT        $server_port;
 fastcgi_param  SERVER_NAME        $server_name;
 
-# PHP only, required if PHP was built with --enable-force-cgi-redirect
 fastcgi_param  REDIRECT_STATUS    200;
 
 fastcgi_connect_timeout 60;
